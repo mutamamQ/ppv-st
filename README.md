@@ -22,6 +22,16 @@ Stremio fetches streams itself, so the addon must be reachable from the device. 
 
 Second source from the public cdnlivetv API that streamsports99 runs on (`api.cdnlivetv.is`, fallback `.ru`, `?user=cdnlivetv&plan=free`). Two catalogs: events that have channels (12h before start to end) and online 24/7 channels. The player page hides the tokenised m3u8 as base64url pieces; `lib/ss99.js` decodes it and `/ss/...` proxies playlist + segments (no headers or wrapper needed).
 
+## HUHU.TO Live TV
+
+Third source: the public huhu.to mhub addon (`https://huhu.to/live`, ~10k channels, 17 countries). `lib/huhu.js` pages the whole catalog (300/page, cached 5 min, refreshed in the background) and groups variants of a channel (same country, name without the `(6)` source number and HD/FHD/HEVC/RAW suffixes) into one `tv` meta whose streams are the variants. The current/next EPG programme goes into `releaseInfo`/`description`.
+
+- Catalogs: `HUHU Live TV` (`tv/huhu-live`, search + country genre; Turkey ranked first) and `HUHU Turkey` (`tv/huhu-tr`, trending order).
+- Streams: `/hu/<huhu id>/index.m3u8`. The router resolves via `/live/resolve` (forwarding any returned headers), rewrites variants to `/hu/<id>/v/...` and segments to `/hu/<id>/s/...`, and streams segments through. Many upstreams are plain `http://109.205.187.150:8008`, so proxying is what makes them playable over HTTPS. A 4xx re-resolves once, since tokens expire.
+- Some variants are dead upstream (502 or timeout from huhu's own hosts). Pick another source of the same channel.
+
+Search: every catalog that can answer a name search declares `{ name: 'search' }`, so Stremio's global search hits ppv, ss99 and huhu together.
+
 ## Env vars
 
 | var | default | meaning |

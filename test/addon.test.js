@@ -23,8 +23,8 @@ const ids = r => r.metas.map(m => m.id)
 
 test('manifest', () => {
   assert.equal(manifest.id, 'org.ppvst.live')
-  assert.deepEqual(manifest.idPrefixes, ['ppv:', 'ss99:'])
-  assert.equal(manifest.catalogs.length, 5)
+  assert.deepEqual(manifest.idPrefixes, ['ppv:', 'ss99:', 'huhu:'])
+  assert.equal(manifest.catalogs.length, 7)
 })
 
 test('live catalog filters and sorts', async () => {
