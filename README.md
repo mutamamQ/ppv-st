@@ -18,6 +18,10 @@ Open `/` for the landing page with install links; `/healthz` for status.
 
 Stremio fetches streams itself, so the addon must be reachable from the device. For remote use, put it behind an HTTPS tunnel (Cloudflare Tunnel, ngrok, ...). Stremio Web requires HTTPS for non-localhost addons.
 
+## StreamSports99
+
+Second source from the public cdnlivetv API that streamsports99 runs on (`api.cdnlivetv.is`, fallback `.ru`, `?user=cdnlivetv&plan=free`). Two catalogs: events that have channels (12h before start to end) and online 24/7 channels. The player page hides the tokenised m3u8 as base64url pieces; `lib/ss99.js` decodes it and `/ss/...` proxies playlist + segments (no headers or wrapper needed).
+
 ## Env vars
 
 | var | default | meaning |
