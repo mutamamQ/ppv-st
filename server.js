@@ -72,7 +72,7 @@ app.get('/', (req, res) => {
   const manifest = `${base}/manifest.json`;
   const stremio = manifest.replace(/^https?:\/\//, 'stremio://');
   const web = `https://web.stremio.com/#/addons?addon=${encodeURIComponent(manifest)}`;
-  res.type('html').send(`<!doctype html><meta charset=utf-8><title>ppv.st + StreamSports99 for Stremio</title>
+  res.type('html').send(`<!doctype html><meta charset=utf-8><title>ppv.st + StreamSports99 + HUHU for Stremio</title>
 <body style="font-family:sans-serif;max-width:40em;margin:3em auto">
 <h1>ppv.st for Stremio</h1>
 <p><a href="${stremio}">Install in Stremio app</a></p>
@@ -81,6 +81,8 @@ app.get('/', (req, res) => {
 });
 
 app.use(require('./lib/ss99').ssRouter());
+app.use(require('./lib/huhu').huRouter());
+require('./lib/huhu').warm().catch(e => console.warn('[server] huhu warmup failed: ' + e.message));
 app.use(createProxy({ resolvePlaylist, playlistGet: resolverMod && resolverMod.get }));
 
 app.use((req, res, next) => routerFor(baseUrlOf(req))(req, res, next));
