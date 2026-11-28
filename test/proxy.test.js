@@ -58,6 +58,7 @@ test('master + variant rewriting', async () => {
 test('segment is stripped byte-for-byte, exact URL encoding kept', async () => {
   const t = await setup();
   try {
+    await get(`${t.base}/p/ev1/master.m3u8`); // learn upstream host
     const seg = `http://127.0.0.1:${t.upPort}/seg/a%2Fb.ts?x=%3D&y=1`;
     const s = await get(`${t.base}/p/ev1/s/${b64u(seg)}.ts`);
     assert.strictEqual(s.status, 200);
@@ -81,10 +82,19 @@ test('403 on first manifest fetch triggers one re-resolve', async () => {
 test('upstream failure returns 502', async () => {
   const t = await setup();
   try {
+    await get(`${t.base}/p/ev1/master.m3u8`);
     const bad = `http://127.0.0.1:${t.upPort}/nope/x.m3u8`;
     assert.strictEqual((await get(`${t.base}/p/ev1/v/${b64u(bad)}.m3u8`)).status, 502);
     const badSeg = `http://127.0.0.1:${t.upPort}/nope/x.ts`;
     assert.strictEqual((await get(`${t.base}/p/ev1/s/${b64u(badSeg)}.ts`)).status, 502);
+  } finally { t.close(); }
+});
+
+test('hosts not seen in a playlist are refused (no open proxy)', async () => {
+  const t = await setup();
+  try {
+    assert.strictEqual((await get(`${t.base}/p/ev1/s/${b64u('http://169.254.169.254/latest')}.ts`)).status, 403);
+    assert.strictEqual((await get(`${t.base}/p/ev1/v/${b64u('http://127.0.0.1:1/x.m3u8')}.m3u8`)).status, 403);
   } finally { t.close(); }
 });
 
