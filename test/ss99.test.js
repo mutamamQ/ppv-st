@@ -24,16 +24,16 @@ const ss = createSs99({ fetchImpl: fakeFetch, now: () => NOW * 1000 })
 const iface = () => buildAddon({ api: { getStreams: async () => [] }, resolvePlaylist: async () => 'x', baseUrl: 'http://addon', now: () => NOW, ss }).getInterface()
 
 test('ss99 events catalog: only events with channels in window', async () => {
-  const r = await iface().get('catalog', 'series', 'ss99-events', {})
+  const r = await iface().get('catalog', 'tv', 'ss99-events', {})
   assert.deepEqual(r.metas.map(m => [m.id, m.name, m.releaseInfo]), [['ss99:ev:1', 'Valencia FP2', 'LIVE']])
 })
 
 test('ss99 channels catalog + streams', async () => {
   const i = iface()
-  const r = await i.get('catalog', 'series', 'ss99-channels', {})
+  const r = await i.get('catalog', 'tv', 'ss99-channels', {})
   assert.deepEqual(r.metas.map(m => m.name), ['ESPN HD US'])
-  const s = await i.get('stream', 'series', r.metas[0].id)
+  const s = await i.get('stream', 'tv', r.metas[0].id)
   assert.equal(s.streams[0].url, 'http://addon/ss/' + b(chs.channels[0].url) + '/index.m3u8')
-  const e = await i.get('stream', 'series', 'ss99:ev:1')
+  const e = await i.get('stream', 'tv', 'ss99:ev:1')
   assert.equal(e.streams[0].title, 'MotoGP HD')
 })
