@@ -38,6 +38,7 @@ Search: every catalog that can answer a name search declares `{ name: 'search' }
 |---|---|---|
 | `PORT` | `7000` | listen port |
 | `BASE_URL` | derived from request `Host` / `X-Forwarded-*` | public origin used in stream URLs |
+| `ENABLE_PPV` | unset | set to `1` to show the ppv.st catalogs (hidden by default: ppv.st's video CDN blocks this server's IP) |
 | `STUB_RESOLVE` | unset | if set, resolver returns a fixed fake URL (smoke testing) |
 
 ## Known limitation

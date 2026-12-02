@@ -31,7 +31,7 @@ test('parseName strips source number, 4K TR prefix and quality', () => {
 })
 
 test('manifest declares search on every searchable catalog', () => {
-  for (const id of ['ppv-live', 'ss99-events', 'ss99-channels', 'huhu-live']) {
+  for (const id of ['ss99-events', 'ss99-channels', 'huhu-live']) { // ppv-live is hidden by default (ENABLE_PPV)
     const c = manifest.catalogs.find(x => x.id === id)
     assert.ok(c.extra.some(e => e.name === 'search' && !e.isRequired), id)
   }

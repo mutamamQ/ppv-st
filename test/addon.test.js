@@ -1,3 +1,4 @@
+process.env.ENABLE_PPV = '1' // ppv catalogs are hidden unless this is set
 const test = require('node:test')
 const assert = require('node:assert')
 const { buildAddon, manifest } = require('../lib/addon')
