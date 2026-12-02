@@ -80,6 +80,21 @@ app.get('/', (req, res) => {
 <p>Manifest: <code>${manifest}</code></p></body>`);
 });
 
+
+// simple browser player: /watch?src=/hu/<id>/index.m3u8 (only our own proxy paths)
+app.get('/watch', (req, res) => {
+  const src = String(req.query.src || '');
+  if (!/^\/(hu|ss|p)\/[A-Za-z0-9_%.\-\/]+\.m3u8$/.test(src)) return res.status(400).type('text/plain').send('bad src');
+  const title = String(req.query.t || 'Live').replace(/[^\w .()\-]/g, '').slice(0, 80);
+  res.type('html').send(`<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>${title}</title>
+<style>body{margin:0;background:#000;color:#ccc;font-family:sans-serif}video{width:100vw;height:100vh;background:#000}#m{position:fixed;top:8px;left:8px;font-size:13px;opacity:.7}</style>
+<div id=m>${title}</div><video id=v controls autoplay playsinline></video>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<script>const v=document.getElementById('v'),s=${JSON.stringify(src)};
+if(window.Hls&&Hls.isSupported()){const h=new Hls({liveSyncDurationCount:3});h.loadSource(s);h.attachMedia(v);h.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal){document.getElementById('m').textContent='${title}: stream error, reload or try another source';}});}
+else if(v.canPlayType('application/vnd.apple.mpegurl'))v.src=s;
+else document.getElementById('m').textContent='Browser cannot play HLS';</script>`);
+});
 app.use(require('./lib/ss99').ssRouter());
 app.use(require('./lib/huhu').huRouter());
 require('./lib/huhu').warm().catch(e => console.warn('[server] huhu warmup failed: ' + e.message));

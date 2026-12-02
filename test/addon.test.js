@@ -28,31 +28,31 @@ test('manifest', () => {
 })
 
 test('live catalog filters and sorts', async () => {
-  const r = await mkIface().get('catalog', 'series', 'ppv-live', {})
+  const r = await mkIface().get('catalog', 'tv', 'ppv-live', {})
   // live (viewers desc; always-live have 0 viewers) then upcoming by start; 'later' and 'over' excluded
   assert.deepEqual(ids(r), ['ppv:live-high', 'ppv:fight', 'ppv:live-low', 'ppv:box247', 'ppv:soon'])
 })
 
 test('skip, search, genre', async () => {
   const i = mkIface()
-  assert.deepEqual(ids(await i.get('catalog', 'series', 'ppv-live', { skip: '4' })), ['ppv:soon'])
-  assert.deepEqual(ids(await i.get('catalog', 'series', 'ppv-live', { search: 'EPL' })), ['ppv:live-low'])
-  assert.deepEqual(ids(await i.get('catalog', 'series', 'ppv-live', { search: 'dazn' })), ['ppv:fight'])
-  assert.deepEqual(ids(await i.get('catalog', 'series', 'ppv-live', { genre: 'Boxing' })), ['ppv:fight', 'ppv:box247'])
-  assert.deepEqual(ids(await i.get('catalog', 'series', 'ppv-category', { genre: 'Boxing' })), ['ppv:fight', 'ppv:box247'])
-  assert.deepEqual((await i.get('catalog', 'series', 'ppv-category', {})).metas, [])
+  assert.deepEqual(ids(await i.get('catalog', 'tv', 'ppv-live', { skip: '4' })), ['ppv:soon'])
+  assert.deepEqual(ids(await i.get('catalog', 'tv', 'ppv-live', { search: 'EPL' })), ['ppv:live-low'])
+  assert.deepEqual(ids(await i.get('catalog', 'tv', 'ppv-live', { search: 'dazn' })), ['ppv:fight'])
+  assert.deepEqual(ids(await i.get('catalog', 'tv', 'ppv-live', { genre: 'Boxing' })), ['ppv:fight', 'ppv:box247'])
+  assert.deepEqual(ids(await i.get('catalog', 'tv', 'ppv-category', { genre: 'Boxing' })), ['ppv:fight', 'ppv:box247'])
+  assert.deepEqual((await i.get('catalog', 'tv', 'ppv-category', {})).metas, [])
 })
 
 test('always catalog', async () => {
-  assert.deepEqual(ids(await mkIface().get('catalog', 'series', 'ppv-always', {})), ['ppv:box247'])
+  assert.deepEqual(ids(await mkIface().get('catalog', 'tv', 'ppv-always', {})), ['ppv:box247'])
 })
 
 test('meta shape', async () => {
-  const m = (await mkIface().get('catalog', 'series', 'ppv-live', {})).metas[0]
+  const m = (await mkIface().get('catalog', 'tv', 'ppv-live', {})).metas[0]
   assert.equal(m.id, 'ppv:live-high')
-  assert.equal(m.type, 'series')
+  assert.equal(m.type, 'tv')
   assert.equal(m.posterShape, 'landscape')
-  assert.equal(m.background, m.poster)
+  assert.equal(m.background, undefined) // no full-screen background: posters were too big in the UI
   assert.equal(m.description, 'Football · src')
   assert.equal(m.releaseInfo, 'LIVE')
   assert.deepEqual(m.genres, ['Football'])
@@ -62,13 +62,13 @@ test('meta shape', async () => {
 test('page cap at 100', async () => {
   const big = [{ category: 'X', streams: Array.from({ length: 150 }, (_, n) => mk({ uri_name: 'a' + n, always_live: 1, category_name: 'X' })) }]
   const i = buildAddon({ api: { getStreams: async () => big }, resolvePlaylist: async () => 'x', baseUrl: 'http://addon', now: () => NOW }).getInterface()
-  assert.equal((await i.get('catalog', 'series', 'ppv-always', {})).metas.length, 100)
-  assert.equal((await i.get('catalog', 'series', 'ppv-always', { skip: '100' })).metas.length, 50)
+  assert.equal((await i.get('catalog', 'tv', 'ppv-always', {})).metas.length, 100)
+  assert.equal((await i.get('catalog', 'tv', 'ppv-always', { skip: '100' })).metas.length, 50)
 })
 
 test('stream handler', async () => {
   const seen = []
-  const r = await mkIface(async u => { seen.push(u); return 'http://m' }).get('stream', 'series', 'ppv:live-high')
+  const r = await mkIface(async u => { seen.push(u); return 'http://m' }).get('stream', 'tv', 'ppv:live-high')
   assert.deepEqual(seen, ['live-high'])
   const s = r.streams[0]
   assert.equal(s.url, 'http://addon/p/live-high/master.m3u8')
@@ -81,7 +81,14 @@ test('stream handler', async () => {
 test('stream handler: resolve failure -> no streams', async () => {
   const warn = console.warn; console.warn = () => {}
   try {
-    const r = await mkIface(async () => { throw new Error('boom') }).get('stream', 'series', 'ppv:live-high')
+    const r = await mkIface(async () => { throw new Error('boom') }).get('stream', 'tv', 'ppv:live-high')
     assert.deepEqual(r, { streams: [] })
   } finally { console.warn = warn }
+})
+
+test('every catalog id has a meta (else Stremio shows no sources)', async () => {
+  const i = mkIface()
+  const r = await i.get('meta', 'tv', 'ppv:live-high')
+  assert.equal(r.meta.id, 'ppv:live-high')
+  assert.equal(r.meta.type, 'tv')
 })
