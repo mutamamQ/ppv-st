@@ -1,0 +1,59 @@
+<!doctype html>
+<html><head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Derbi - beIN Sports 1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;color:#fff}
+#bar{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#111;border-bottom:1px solid #222;position:sticky;top:0;-webkit-overflow-scrolling:touch}
+#bar button{flex:0 0 auto;padding:10px 14px;border:0;border-radius:10px;background:#242424;color:#fff;font-size:15px;white-space:nowrap}
+#bar button.on{background:#0a84ff}
+#bar button .q{display:block;font-size:11px;color:#9aa;margin-top:2px}
+#bar button.on .q{color:#cfe6ff}
+#wrap{position:relative;width:100%;background:#000}
+video{width:100%;max-height:calc(100vh - 70px);display:block;background:#000}
+#msg{padding:12px;font-size:14px;color:#bbb;text-align:center}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+</head><body>
+<div id=bar></div>
+<div id=wrap><video id=v controls autoplay playsinline webkit-playsinline></video></div>
+<div id=msg></div>
+<script>
+var S=[
+ {n:"1. FHD TR",q:"1080p50 - clean, Turkish",u:"/ss/aHR0cHM6Ly9jZG5saXZldHYudHYvYXBpL3YxL2NoYW5uZWxzL3BsYXllci8_bmFtZT1iZUlOJTIwU1BPUlRTJTIwMSUyMEZIRCUyMFRSJmNvZGU9dHImdXNlcj1jZG5saXZldHYmcGxhbj1mcmVl/index.m3u8"},
+ {n:"2. LIVE TR",q:"1080p - clean, Turkish",u:"/hu/3428984703/index.m3u8"},
+ {n:"3. HUHU TR",q:"540p - has betting banner",u:"/hu/662179620/index.m3u8"},
+ {n:"4. US HD",q:"720p60 - English feed",u:"/ss/aHR0cHM6Ly9jZG5saXZldHYudHYvYXBpL3YxL2NoYW5uZWxzL3BsYXllci8_bmFtZT1iZUlOJTIwU3BvcnRzJTIwSEQlMjBVUyZjb2RlPXVzJnVzZXI9Y2RubGl2ZXR2JnBsYW49ZnJlZQ/index.m3u8"},
+ {n:"5. FHD #2",q:"1080p50 - clean, Turkish",u:"/hu/1352421053/index.m3u8"},
+ {n:"6. FHD +",q:"1080p - clean, Turkish",u:"/hu/2576216897/index.m3u8"},
+ {n:"7. HD #2",q:"720p50 - clean, Turkish",u:"/hu/2233066433/index.m3u8"},
+ {n:"8. HD #3",q:"720p - clean, Turkish",u:"/hu/3840475653/index.m3u8"},
+ {n:"9. HD #4",q:"720p - clean, Turkish",u:"/hu/2403425031/index.m3u8"}
+];
+var v=document.getElementById('v'),bar=document.getElementById('bar'),msg=document.getElementById('msg'),hls=null,cur=-1;
+function load(i){
+ cur=i;history.replaceState(0,'','/derbi/'+(i+1));
+ [].forEach.call(bar.children,function(b,k){b.className=k==i?'on':''});
+ msg.textContent='Loading '+S[i].n+'...';
+ if(hls){hls.destroy();hls=null}
+ var u=S[i].u;
+ if(window.Hls&&Hls.isSupported()){
+  hls=new Hls({lowLatencyMode:false,maxBufferLength:30,manifestLoadingTimeOut:20000,fragLoadingTimeOut:30000});
+  hls.loadSource(u);hls.attachMedia(v);
+  hls.on(Hls.Events.MANIFEST_PARSED,function(){v.play();msg.textContent=''});
+  hls.on(Hls.Events.ERROR,function(e,d){
+   if(d.fatal){
+    if(d.type==='networkError'){msg.textContent=S[i].n+' dropped, retrying...';setTimeout(function(){if(cur==i)load(i)},3000)}
+    else if(d.type==='mediaError'){hls.recoverMediaError()}
+    else{msg.textContent=S[i].n+' is down - try another stream above.'}
+   }
+  });
+ }else{v.src=u;v.play();msg.textContent=''}
+}
+S.forEach(function(s,i){var b=document.createElement('button');b.innerHTML=s.n+'<span class=q>'+s.q+'</span>';b.onclick=function(){load(i)};bar.appendChild(b)});
+var m=location.pathname.match(/derbi\/(\d+)/);var start=m?Math.min(Math.max(parseInt(m[1])-1,0),S.length-1):0;
+load(start);
+</script>
+</body></html>

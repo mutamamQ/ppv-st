@@ -78,3 +78,13 @@ Site page for a stream: `https://ppv.st/live/<uri_name>`.
 - `test/sample_seg_raw.bin` — one real segment as downloaded (WebP wrapper + TS), 944,554 bytes.
 - `test/sample_clean.ts` — same segment with the wrapper stripped, 944,508 bytes, ffprobe-clean.
 Use these in unit tests instead of hitting the network.
+
+## TODO: Turkish live TV sources (from Türk Akış research, 2026-12-18)
+- tabii (TRT): https://www.tabii.com/tr, Next.js `__NEXT_DATA__` embeds all 15 TRT live channels with public HLS URLs. Reference: github.com/karayel90/cloudplug (TabiiProvider.kt).
+- Turkish free live TV M3U lists (auto-updated daily, no CF):
+  - https://iptv-org.github.io/iptv/countries/tr.m3u (171 ch)
+  - https://raw.githubusercontent.com/falsisdev/anthology/main/providers/M3U/Liste/canli.m3u (388 ch)
+  - https://raw.githubusercontent.com/omerdenizhan/IPTV-M3U/refs/heads/main/m3u/turkiye-iptv-org.m3u (288 ch)
+  - https://raw.githubusercontent.com/umutderler66/turkiye-iptv-m3u-m3u8/main/kanallar.m3u (456 ch + XMLTV EPG)
+- Broadcaster live streams (ATV, Kanal D, Show TV, Star TV, NOW, TRT1, TV8, teve2): official HLS. References: streamlink plugins (cinergroup/dogan/dogus/nowtvtr/turkuvaz), falsisdev/anthology.
+- falsisdev/anthology also ships a ready Stremio live-TV manifest worth reading.
