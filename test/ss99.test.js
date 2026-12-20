@@ -1,3 +1,4 @@
+process.env.ENABLE_SS99 = '1' // ss99 catalogs are hidden unless this is set
 const test = require('node:test')
 const assert = require('node:assert')
 const { playerM3u8, toSec, createSs99 } = require('../lib/ss99')
