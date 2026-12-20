@@ -1,4 +1,5 @@
 process.env.ENABLE_PPV = '1' // ppv catalogs are hidden unless this is set
+process.env.ENABLE_SS99 = '1' // same for ss99
 const test = require('node:test')
 const assert = require('node:assert')
 const { buildAddon, manifest } = require('../lib/addon')
