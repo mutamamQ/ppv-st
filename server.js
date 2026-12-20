@@ -84,7 +84,7 @@ app.get('/', (req, res) => {
 // simple browser player: /watch?src=/hu/<id>/index.m3u8 (only our own proxy paths)
 app.get('/watch', (req, res) => {
   const src = String(req.query.src || '');
-  if (!/^\/(hu|ss|p)\/[A-Za-z0-9_%.\-\/]+\.m3u8$/.test(src)) return res.status(400).type('text/plain').send('bad src');
+  if (!/^\/(hu|ss|p|tim|ntv)\/[A-Za-z0-9_%.\-\/]+\.m3u8$/.test(src)) return res.status(400).type('text/plain').send('bad src');
   const title = String(req.query.t || 'Live').replace(/[^\w .()\-]/g, '').slice(0, 80);
   res.type('html').send(`<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>${title}</title>
 <style>body{margin:0;background:#000;color:#ccc;font-family:sans-serif}video{width:100vw;height:100vh;background:#000}#m{position:fixed;top:8px;left:8px;font-size:13px;opacity:.7}</style>
@@ -97,6 +97,12 @@ else document.getElementById('m').textContent='Browser cannot play HLS';</script
 });
 app.use(require('./lib/ss99').ssRouter());
 app.use(require('./lib/huhu').huRouter());
+{
+  const { hlsRouter } = require('./lib/hlsproxy');
+  const tim = require('./lib/tim'), ntv = require('./lib/ntv');
+  app.use(hlsRouter({ pre: 'tim', resolve: id => tim.resolve(id), forget: id => tim.forget(id) }));
+  app.use(hlsRouter({ pre: 'ntv', resolve: k => ntv.resolve(k), forget: () => ntv.forget() }));
+}
 require('./lib/huhu').warm().catch(e => console.warn('[server] huhu warmup failed: ' + e.message));
 app.use(createProxy({ resolvePlaylist, playlistGet: resolverMod && resolverMod.get }));
 

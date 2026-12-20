@@ -74,7 +74,7 @@ test('router rewrites playlist, forwards headers, streams segments, re-resolves 
     seen.push([u, o.headers.Referer])
     if (u.endsWith('index.m3u8') && first) { first = false; return { ok: false, status: 403, body: null } }
     if (u.endsWith('.m3u8')) return { ok: true, url: u, text: async () => '#EXTM3U\n#EXTINF:12,\nseg_1.ts\n' }
-    return { ok: true, headers: new Headers({ 'content-type': 'video/mp2t' }), body: new Blob([Buffer.from('TSDATA')]).stream() }
+    return { ok: true, headers: new Headers({ 'content-type': 'video/mp2t' }), arrayBuffer: async () => Buffer.from('TSDATA') } // segcache buffers segments
   }
   let resolves = 0
   const h = { ...createHuhu({ fetchImpl: fakeFetch, now: () => NOW }) }
